@@ -15,7 +15,7 @@ a.b.p{background:#f2c200;border-color:#d8ad00;font-weight:700}button.g{backgroun
 <select id="how" aria-label="דרך פנייה"><option value="">טופס ואימייל</option><option value="u">יש טופס</option><option value="m">בלי טופס, יש אימייל</option></select></div>
 <div class="bar"><button id="msg" type="button">העתק נוסח פנייה באנגלית</button></div><div id="count"></div></div><main class="wrap" id="list"></main></div><script>
 let D=[];
-const MSG="Hello,\nI represent Darwish Guitar, an instrumental guitar and darbuka ensemble led by guitarist Eran Levy, playing Mediterranean music.\nWe are planning summer 2027 performances and would be glad to play at your venue.\nYou can hear us here: https://darwishguitar.com\nMay we send you more details?\nThank you,\nTal | booking@darwishguitar.com";
+const MSG="Hello,\nI represent Darwish Guitar, an instrumental guitar and darbuka ensemble playing Mediterranean music.\nWe are planning summer 2027 performances and would be glad to play at your venue.\nYou can hear us here: https://darwishguitar.com\nMay we send you more details?\nThank you,\nDarwish Guitar | booking@darwishguitar.com";
 let st={};try{st=JSON.parse(localStorage.getItem('darwishState')||'{}')}catch(e){}
 const $=s=>document.querySelector(s);
 const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
