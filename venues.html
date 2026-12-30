@@ -12,20 +12,20 @@ a.b.p{background:#f2c200;border-color:#d8ad00;font-weight:700}button.g{backgroun
 <div class="stats"><div><b id="s-all">0</b>מקומות ברשימה</div><div><b id="s-sent">0</b>פניות נשלחו</div><div><b id="s-wait">0</b>מחכים</div></div>
 <div class="bar"><input id="q" placeholder="חיפוש שם או עיר" aria-label="חיפוש"><select id="status" aria-label="מצב"><option value="todo">עוד לא נשלח</option><option value="sent">נשלח</option><option value="no">לא רלוונטי</option><option value="">הכל</option></select>
 <select id="country" aria-label="מדינה"><option value="">כל המדינות</option><option>יוון</option><option>קפריסין</option><option>מלטה</option></select>
-<select id="how" aria-label="דרך פנייה"><option value="">טופס ואימייל</option><option value="u">יש טופס</option><option value="m">בלי טופס, יש אימייל</option></select></div>
+<select id="kind" aria-label="סוג מקום"><option value="">כל הסוגים</option><option value="club">מועדונים</option><option value="tav">טברנות ומסעדות</option><option value="bar">ברים ובתי קפה</option><option value="hotel">מלונות</option><option value="fest">פסטיבלים ותרבות</option></select><select id="how" aria-label="דרך פנייה"><option value="">טופס ואימייל</option><option value="u">יש טופס</option><option value="m">בלי טופס, יש אימייל</option></select></div>
 <div class="bar"><button id="msg" type="button">העתק נוסח פנייה באנגלית</button></div><div id="count"></div></div><main class="wrap" id="list"></main></div><script>
 let D=[];
-const MSG="Hello,\nI represent Darwish Guitar, an instrumental guitar and darbuka ensemble playing Mediterranean music.\nWe are planning summer 2027 performances and would be glad to play at your venue.\nYou can hear us here: https://darwishguitar.com\nMay we send you more details?\nThank you,\nDarwish Guitar | booking@darwishguitar.com";
+const MSG="Hello,\nI represent Darwish Guitar and Ensemble, instrumental guitar and darbuka, playing Mediterranean music.\nWe are planning summer 2027 performances and would be glad to play at your venue.\nYou can hear us here: https://darwishguitar.com\nMay we send you more details?\nThank you,\nDarwish Guitar and Ensemble | booking@darwishguitar.com";
 let st={};try{st=JSON.parse(localStorage.getItem('darwishState')||'{}')}catch(e){}
 const $=s=>document.querySelector(s);
 const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const link=(href,text,cls)=>el('a',{href,target:'_blank',rel:'noopener',className:'b'+(cls?' '+cls:''),textContent:text});
 const copy=(btn,text)=>navigator.clipboard.writeText(text).then(()=>{btn.textContent='הועתק ✓'},()=>{btn.textContent='ההעתקה נכשלה'});
 const set=(k,val)=>{if(st[k]===val)delete st[k];else st[k]=val;try{localStorage.setItem('darwishState',JSON.stringify(st))}catch(e){}draw()};
-function draw(){const q=$('#q').value.trim().toLowerCase(),s=$('#status').value,c=$('#country').value,h=$('#how').value;
+function draw(){const q=$('#q').value.trim().toLowerCase(),s=$('#status').value,c=$('#country').value,h=$('#how').value,g=$('#kind').value;
 const sent=D.filter(v=>st[v.n+'|'+v.t]==='sent').length,no=D.filter(v=>st[v.n+'|'+v.t]==='no').length;
 $('#s-all').textContent=D.length;$('#s-sent').textContent=sent;$('#s-wait').textContent=D.length-sent-no;
-const rows=D.filter(v=>{const x=st[v.n+'|'+v.t]||'todo';return(!s||x===s)&&(!c||v.c===c)&&(!h||(h==='u'?v.u:!v.u&&v.m))&&(!q||(v.n+' '+v.t).toLowerCase().includes(q))});
+const rows=D.filter(v=>{const x=st[v.n+'|'+v.t]||'todo';const kind=/taverna|tavern|ταβέρν/i.test(v.n)||v.k==='מסעדה'?'tav':/מועדון|בר ג/.test(v.k)?'club':v.k==='בר'||v.k==='בית קפה'?'bar':v.k==='מלון'?'hotel':'fest';return(!g||kind===g)&&(!s||x===s)&&(!c||v.c===c)&&(!h||(h==='u'?v.u:!v.u&&v.m))&&(!q||(v.n+' '+v.t).toLowerCase().includes(q))});
 $('#count').textContent='מוצגים '+rows.length;
 $('#list').replaceChildren(...rows.map(v=>{const k=v.n+'|'+v.t;const row=el('div',{className:'row'});
 if(v.u)row.append(link(v.u,'טופס יצירת קשר','p'));
@@ -34,7 +34,7 @@ if(v.s)row.append(link(v.s,'אתר'));
 row.append(el('button',{type:'button',textContent:st[k]==='sent'?'✓ נשלח':'סמן שנשלח',onclick:()=>set(k,'sent')}),el('button',{type:'button',className:'g',textContent:st[k]==='no'?'החזר לרשימה':'לא רלוונטי',onclick:()=>set(k,'no')}));
 const card=el('div',{className:'v'+(st[k]==='sent'?' sent':'')},el('div',{className:'top'},el('span',{className:'cc',textContent:v.c}),el('b',{textContent:v.n})),el('small',{textContent:[v.t,v.k].filter(Boolean).join(' · ')}),row);
 if(v.m)card.append(el('div',{className:'m',textContent:v.m}));return card}))}
-['status','country','how'].forEach(i=>$('#'+i).onchange=draw);
+['status','country','kind','how'].forEach(i=>$('#'+i).onchange=draw);
 $('#msg').onclick=()=>copy($('#msg'),MSG);
 $('#q').oninput=draw;
 const un=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
