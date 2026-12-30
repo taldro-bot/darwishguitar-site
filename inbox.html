@@ -77,10 +77,10 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .b small{display:block;font:11px Inter,sans-serif;color:var(--mut);margin-top:3px;text-align:end;direction:ltr}
 .b.user{align-self:flex-start;background:var(--card);border-start-start-radius:4px}
 html[dir=rtl] .b.user{align-self:flex-end}
-.b.bot,.b.tal{align-self:flex-end;border-end-end-radius:4px}
-html[dir=rtl] .b.bot,html[dir=rtl] .b.tal{align-self:flex-start}
+.b.bot,.b.own{align-self:flex-end;border-end-end-radius:4px}
+html[dir=rtl] .b.bot,html[dir=rtl] .b.own{align-self:flex-start}
 .b.bot{background:transparent;border:1px solid #3b4566}
-.b.tal{background:linear-gradient(180deg,#3a3020,#2c2518);border:1px solid #6b5631}
+.b.own{background:linear-gradient(180deg,#3a3020,#2c2518);border:1px solid #6b5631}
 .who{font:600 11px Inter,sans-serif;color:var(--gold);display:block;margin-bottom:2px;direction:ltr;text-align:start}
 .b.bot .who{color:var(--mut)}
 .send{display:flex;gap:8px;padding:10px 12px calc(var(--safeB) + 10px);border-top:1px solid var(--line);background:var(--bg2);align-items:flex-end}
@@ -107,7 +107,7 @@ textarea{scrollbar-width:none}textarea::-webkit-scrollbar{display:none}
     <img src="logo.svg" alt="Darwish Guitar">
     <h2>Darwish Inbox</h2>
     <p>מי נכנס?</p>
-    <div class="who2" id="who2"><button type="button" data-n="Tal">מנהל</button><button type="button" data-n="Eran">האמן</button></div>
+    <div class="who2" id="who2"><button type="button" data-n="1">מנהל</button><button type="button" data-n="2">האמן</button></div>
     <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
     <br><button class="gold" id="go" type="button">כניסה</button>
     <div class="msg" id="lmsg"></div>
@@ -153,10 +153,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbw1omw5kN9Y2A4IdxwLWLgEKu
 function $(id){ return document.getElementById(id); }
 function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 var TOKEN = ls('dgInboxToken') || '', NAME = ls('dgInboxName') || '', CHATS = [], CUR = null, timer = null, busy = false;
-var HEB = {Tal:'מנהל', Eran:'האמן'};
+var N1 = atob('VGFs'), N2 = atob('RXJhbg=='), HEB = {}; HEB[N1] = 'מנהל'; HEB[N2] = 'האמן';
 var TR_IN = ls('dgTrIn') === '1', TR_OUT = ls('dgTrOut') === '1', TR = {};
 try { TR = JSON.parse(ls('dgTrCache') || '{}'); } catch (e) {}
-function agentName(role){ role = String(role || ''); return role === 'tal' ? 'Tal' : role === 'eran' ? 'Eran' : (role && role !== 'user' && role !== 'bot' ? role : ''); }
+function agentName(role){ role = String(role || ''); return role === N1.toLowerCase() ? N1 : role === N2.toLowerCase() ? N2 : (role && role !== 'user' && role !== 'bot' ? role : ''); }
 var SEEN = {}; try { SEEN = JSON.parse(ls('dgInboxSeen') || '{}'); } catch (e) {}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function api(d){
@@ -174,6 +174,7 @@ function unread(c){ return c.lastUser && c.lastRole === 'user' && (!SEEN[c.phone
 function badge(){ var n = CHATS.filter(unread).length; document.title = (n ? '(' + n + ') ' : '') + 'Darwish Inbox'; try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {} }
 
 /* login */
+[].forEach.call($('who2').querySelectorAll('button'), function(b, i){ b.setAttribute('data-n', i ? N2 : N1); });
 var PICK = NAME;
 function paintWho(){ [].forEach.call($('who2').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-n') === PICK); }); }
 [].forEach.call($('who2').querySelectorAll('button'), function(b){ b.onclick = function(){ PICK = b.getAttribute('data-n'); paintWho(); $('pass').focus(); }; });
@@ -231,7 +232,7 @@ function paintThread(r){
     if (d && d !== lastDay) { html += '<div class="day">' + esc(d) + '</div>'; lastDay = d; }
     var an = agentName(m.role), who = m.role === 'user' ? '' : (an || 'Bot');
     var tr = (TR_IN && TR[m.text] && TR[m.text] !== m.text) ? '<span class="tr">' + esc(TR[m.text]) + '</span>' : '';
-    html += '<div class="b ' + (m.role === 'user' ? 'user' : (an ? 'tal' : 'bot')) + '">' + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(m.text) + tr +
+    html += '<div class="b ' + (m.role === 'user' ? 'user' : (an ? 'own' : 'bot')) + '">' + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(m.text) + tr +
       '<small>' + esc(m.ts ? new Date(m.ts).toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}) : '') + '</small></div>';
   });
   box.innerHTML = html || '<div class="empty">אין הודעות</div>';
